@@ -5,25 +5,25 @@ for Claude Code (and optionally Codex).
 
 Each skill lives at `skills/<name>/SKILL.md` in this repo and is **per-folder
 symlinked** into every Claude skills dir, so editing a skill here takes effect
-immediately — no copy step. The same `SKILL.md` format works for Codex.
+immediately: no copy step. The same `SKILL.md` format works for Codex.
 
 ## Skills
 
-| Skill | What it does | Use when |
-|---|---|---|
-| `cross-repo-context` | Work across sibling repos (`../other-repo`) as if they were a monorepo | You mention "the other repo" / "the public repo" / a `../` path, or want work in one repo to draw on context from another |
-| `desktop-organizer` | Sort loose screenshots/PDFs into themed, dated folders | "organize my Desktop", "clean up screenshots", "tidy these PDFs" |
-| `dual-model-debate` | Two-model dialectic that decides a question (Claude + GPT via codex): each argues its honest read, they exchange, and a neutral Claude synthesizes a recommended decision that surfaces the disagreements | You want the two models to "debate" / "hash out" / "argue both sides" a design question or tradeoff, or a stress-tested second opinion before you commit to a direction |
-| `dual-model-review` | Two-model review of a PR or design doc (Claude plus a blind second lab: GPT via Codex by default, GLM or Kimi via OpenCode Zen as alternates), disagreements surfaced for the human | You want a second opinion or higher confidence before merge/sign-off: "cross-review this", "run the panel", "what did we miss?" |
-| `explain-with-slides` | Explain a new technology as diagram-first slides with detailed speaker notes beside each slide, in one self-contained `.html` (slide left, notes right, arrow keys to move). Shares `illustrate-with-html`'s design system, and ships a template, a worked example and a deck checker | You want to learn or get up to speed on a topic and slides plus notes would land better than a long report: "explain X as slides", "teach me how Raft works" |
-| `friction-log` | Maintain a personal friction log in an Obsidian vault | "log friction: X", "show friction log", weekly review, or graduating items ("shipped: X", "drop: X") |
-| `illustrate-with-html` | Explain/visualize anything as a single self-contained `.html` file | You want to *see* something rather than read it — a workflow, architecture, timeline, or report — even if you never say "diagram" |
-| `oss-lab` | Issue Scout loop for Kubernetes OSS contributions: a launchd job that hourly applies zero-token hard filters to new issues, scores the survivors against a weighted OKR rubric, and routes them to Todoist or a holding queue | You want contribution candidates surfaced in the background instead of triaging issue feeds by hand (opt-in, machine-local: `make install-oss-lab`) |
-| `proofread-english` | Proofread an English draft (Slack, email, PR description, doc, post): corrected text ready to paste plus a short fix list with one reason per fix. Light (errors only) or polish mode, keeps the register, and enforces the house style (no em dashes, no "It's not X, it's Y", semicolons only when needed) with a zero-token checker | You paste English and ask to "proofread", "check my English", "make it natural", or "校正して" |
-| `pr-review` | Verification-based PR review: every finding backed by a concrete check, verdicts over candidates | You want a merge verdict with evidence on a PR or diff — the default for "review this PR" |
-| `pr-review-report` | Background PR review with a PR-specific brief: main reads the change and decides how to review it, a read-only subagent verifies and saves a Markdown report, and main gets a short notice. Reruns after fixes track each earlier finding by ID (Fixed / Still open / Regression) | You want the review saved to a file, want to keep working while it runs, want to re-review after fixes, or want to compare runs across models, effort levels, or tools (`/pr-review-report <PR> [--effort high] [--fresh]`) |
-| `pr-visual-review` | PR review with sequence/class/flow diagrams (only when structurally warranted) | You need the *structure* of a change: call flow, blast radius, class relationships |
-| `repo-deepwiki` | Generate a DeepWiki-style, citation-heavy architecture wiki for a repo | Onboarding to or documenting a codebase: "describe this repo", "architecture overview", "how is this project structured?" |
+| Skill | Invoked | What it does | Use when |
+|---|---|---|---|
+| `cross-repo-context` | model | Work across sibling repos (`../other-repo`) as if they were a monorepo | You mention "the other repo" / "the public repo" / a `../` path, or want work in one repo to draw on context from another |
+| `desktop-organizer` | user: `/desktop-organizer` | Sort loose screenshots/PDFs into themed, dated folders | "organize my Desktop", "clean up screenshots", "tidy these PDFs" |
+| `dual-model-debate` | user: `/dual-model-debate` | Two-model dialectic that decides a question (Claude + GPT via codex): each argues its honest read, they exchange, and a neutral Claude synthesizes a recommended decision that surfaces the disagreements | You want the two models to "debate" / "hash out" / "argue both sides" a design question or tradeoff, or a stress-tested second opinion before you commit to a direction |
+| `dual-model-review` | user: `/dual-model-review` | Two-model review of a PR or design doc (Claude plus a blind second lab: GPT via Codex by default, GLM or Kimi via OpenCode Zen as alternates), disagreements surfaced for the human | You want a second opinion or higher confidence before merge/sign-off: "cross-review this", "run the panel", "what did we miss?" |
+| `explain-with-slides` | model | Explain a new technology as diagram-first slides with detailed speaker notes beside each slide, in one self-contained `.html` (slide left, notes right, arrow keys to move). Shares `illustrate-with-html`'s design system, and ships a template, a worked example and a deck checker | You want to learn or get up to speed on a topic and slides plus notes would land better than a long report: "explain X as slides", "teach me how Raft works" |
+| `friction-log` | model | Maintain a personal friction log in an Obsidian vault | "log friction: X", "show friction log", weekly review, or graduating items ("shipped: X", "drop: X") |
+| `illustrate-with-html` | model | Explain/visualize anything as a single self-contained `.html` file | You want to *see* something rather than read it (a workflow, architecture, timeline, or report), even if you never say "diagram" |
+| `oss-lab` | user: `/oss-lab` | Issue Scout loop for Kubernetes OSS contributions: a launchd job that hourly applies zero-token hard filters to new issues, scores the survivors against a weighted OKR rubric, and routes them to Todoist or a holding queue | You want contribution candidates surfaced in the background instead of triaging issue feeds by hand (opt-in, machine-local: `make install-oss-lab`) |
+| `proofread-english` | model | Proofread an English draft (Slack, email, PR description, doc, post): corrected text ready to paste plus a short fix list with one reason per fix. Light (errors only) or polish mode, keeps the register, and enforces the house style (no em dashes, no "It's not X, it's Y", semicolons only when needed) with a zero-token checker | You paste English and ask to "proofread", "check my English", "make it natural", or "校正して" |
+| `pr-review` | model | Verification-based PR review: every finding backed by a concrete check, verdicts over candidates | You want a merge verdict with evidence on a PR or diff: the default for "review this PR" |
+| `pr-review-report` | user: `/pr-review-report` | Background PR review with a PR-specific brief: main reads the change and decides how to review it, a read-only subagent verifies and saves a Markdown report, and main gets a short notice. Reruns after fixes track each earlier finding by ID (Fixed / Still open / Regression) | You want the review saved to a file, want to keep working while it runs, want to re-review after fixes, or want to compare runs across models, effort levels, or tools (`/pr-review-report <PR> [--effort high] [--fresh]`) |
+| `pr-visual-review` | model | PR review with sequence/class/flow diagrams (only when structurally warranted) | You need the *structure* of a change: call flow, blast radius, class relationships |
+| `repo-deepwiki` | model | Generate a DeepWiki-style, citation-heavy architecture wiki for a repo | Onboarding to or documenting a codebase: "describe this repo", "architecture overview", "how is this project structured?" |
 
 Current model IDs and effort defaults for the two `dual-model-*` skills live in
 `models/dual-model.json`; edit it, then run `make models`.
@@ -32,7 +32,7 @@ Current model IDs and effort defaults for the two `dual-model-*` skills live in
 
 `make install` links from **two sources** into **every Claude config dir**:
 
-- **This repo's `skills/`** — all of them.
+- **This repo's `skills/`**: all of them.
 - **A curated subset of [anthropics/skills](https://github.com/anthropics/skills)**
   (default: `mcp-builder`, `skill-creator`), linked from a local clone of that
   repo rather than copied, so the clone stays the upstream-tracking source of
@@ -58,8 +58,8 @@ Makefile                 # the entrypoint (see below)
 wiki.md                  # architecture wiki for this repo (generated by repo-deepwiki)
 ```
 
-For a deeper architecture walkthrough — how the Makefile, `link.sh`, and the
-skills dirs fit together — see [wiki.md](wiki.md), generated by this repo's own
+For a deeper architecture walkthrough (how the Makefile, `link.sh`, and the
+skills dirs fit together), see [wiki.md](wiki.md), generated by this repo's own
 `repo-deepwiki` skill.
 
 ## Usage
@@ -106,10 +106,10 @@ CODEX_SKILLS_DIR=/tmp/t make install-codex
 
 ### Safety guarantees (`scripts/link.sh`)
 
-- **Per-folder symlinks only** — never a single top-level symlink.
+- **Per-folder symlinks only**: never a single top-level symlink.
 - **Never clobbers** an existing non-symlink (or a foreign symlink) in the
-  target dir — it warns and skips.
-- **Idempotent** — re-running `install` is a no-op (`ok`) for correct links,
+  target dir: it warns and skips.
+- **Idempotent**: re-running `install` is a no-op (`ok`) for correct links,
   and repoints (`fixed`) stale links that already point into the source repo.
 - `uninstall` removes **only** symlinks pointing into the given source repo.
 - A missing source repo (e.g. the upstream mirror) is a warn-and-skip no-op,
@@ -138,4 +138,4 @@ Makefile and re-run `make install`.
 
 ## License
 
-[MIT](LICENSE) — use these skills in your projects, teams, and tools.
+[MIT](LICENSE): use these skills in your projects, teams, and tools.

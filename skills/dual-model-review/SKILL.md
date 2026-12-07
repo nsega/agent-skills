@@ -1,16 +1,11 @@
 ---
 name: dual-model-review
+disable-model-invocation: true
 description: >-
-  Run a two-model review of a pull request or a system-design document.
-  Claude Code is the main reviewer and synthesizer; a second, independent
-  reviewer runs blind through another lab's model: GPT via the Codex CLI by
-  default, or GLM / Kimi via opencode as alternates, for decorrelated blind
-  spots. Use this whenever the user asks
-  to "cross-review", wants a "second opinion" on a PR or design, says "review
-  this with codex" / "with GPT" / "with GLM" / "with Kimi", "run the
-  panel", or wants higher-confidence review of an architecture doc, RFC, or diff
-  before merging or sign-off. Trigger even when they just paste a diff or design
-  and ask "what did we miss?".
+  Two-model review of a PR or design doc: Claude reviews and synthesizes
+  while a second lab's model (GPT via Codex by default, GLM or Kimi via
+  opencode) reviews blind, and the disagreements are surfaced. Sends the
+  artifact to another lab and costs money.
 ---
 
 # dual-model-review
