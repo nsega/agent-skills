@@ -13,4 +13,5 @@ __pycache__/
 
 # dual-model-review outputs (default to /tmp, but never commit them if redirected here)
 *-findings.json
+!skills/dual-model-review/tests/fixtures/*-findings.json
 dual-model-review-packet.*

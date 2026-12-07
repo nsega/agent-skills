@@ -1,0 +1,17 @@
+{
+  "reviewer": "gpt-6-luna",
+  "summary": "Synthetic fixture for test_check_report.sh: three findings.",
+  "overall": "request_changes",
+  "findings": [
+    {"id": "R2-001", "severity": "high", "category": "correctness",
+     "location": "a.py:10", "issue": "off by one", "evidence": "for i in range(n-1)",
+     "failure_case": "last row is skipped", "suggestion": "use range(n)",
+     "confidence": "high", "recommendation": "must_fix"},
+    {"id": "R2-002", "severity": "medium", "category": "maintainability",
+     "location": "a.py:40", "issue": "duplicated parser", "suggestion": "reuse parse_row",
+     "confidence": "medium", "recommendation": "should_fix"},
+    {"id": "R2-003", "severity": "low", "category": "other",
+     "location": "b.py:5", "issue": "long line", "suggestion": "wrap it",
+     "confidence": "low", "recommendation": "nit"}
+  ]
+}
