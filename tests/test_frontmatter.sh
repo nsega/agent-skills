@@ -25,7 +25,8 @@ check() {
 import glob, os, re, sys
 
 LIMIT = 1536
-TRIGGER = re.compile(r"\buse (?:this (?:skill )?)?when(?:ever)?\b|\btrigger", re.I)
+# "Use when/whenever/for", optionally "Use this (skill) ...", and any "trigger" ("Trigger when", "Trigger on").
+TRIGGER = re.compile(r"\buse (?:this (?:skill )?)?(?:when(?:ever)?|for)\b|\btrigger", re.I)
 root = sys.argv[1]
 problems = []
 
@@ -142,6 +143,8 @@ mk "$B" emptydesc $'---\nname: emptydesc\ndescription:\n---'
 mk "$B" badflag $'---\nname: badflag\ndisable-model-invocation: yes\ndescription: Does X.\n---'
 mk "$B" userlist $'---\nname: userlist\ndisable-model-invocation: true\ndescription: >-\n  Does X. Use when\n  the user asks for X.\n---'
 mk "$B" usertrigger $'---\nname: usertrigger\ndisable-model-invocation: true\ndescription: Does X. Trigger on "do X".\n---'
+# "use for" is a trigger list too; with only "use when" in TRIGGER this case passes, and the count below breaks.
+mk "$B" userfor $'---\nname: userfor\ndisable-model-invocation: true\ndescription: Does X. Use for "do X" requests.\n---'
 run "$B"
 [ "$rc" -eq 1 ] && ok || bad "broken skills passed"
 has "skills/nofront/SKILL.md: no frontmatter"           && ok || bad "missing frontmatter not caught: $out"
@@ -152,7 +155,8 @@ has "skills/emptydesc/SKILL.md: no description"         && ok || bad "empty desc
 has 'skills/badflag/SKILL.md: disable-model-invocation is "yes"' && ok || bad "bad flag value not caught: $out"
 has 'skills/userlist/SKILL.md: user-invoked, but the description has a trigger list ("Use when")' && ok || bad "user-invoked Use when not caught: $out"
 has 'skills/usertrigger/SKILL.md: user-invoked, but the description has a trigger list ("Trigger")' && ok || bad "user-invoked Trigger not caught: $out"
-[ "$(count)" -eq 8 ] && ok || bad "expected 8 failure lines, got $(count): $out"
+has 'skills/userfor/SKILL.md: user-invoked, but the description has a trigger list ("Use for")' && ok || bad "user-invoked Use for not caught: $out"
+[ "$(count)" -eq 9 ] && ok || bad "expected 9 failure lines, got $(count): $out"
 
 # 4: the limit. 1,536 characters pass and 1,537 fail, when_to_use counts
 # toward it, and a user-invoked skill is not held to it.
