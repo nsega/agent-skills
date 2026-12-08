@@ -1,12 +1,10 @@
 ---
 name: oss-lab
-description: >
-  Autonomous Issue Scout loop for Kubernetes OSS contributions. Scans
-  target repos hourly on weekdays, applies zero-token hard filters, then
-  scores surviving issues against a weighted OKR-alignment rubric and
-  routes them to a task manager or a holding queue. Designed to run
-  all day within Claude Max rate limits by never invoking Claude when
-  there is nothing new to score.
+disable-model-invocation: true
+description: >-
+  Issue Scout loop for Kubernetes OSS contributions: an hourly launchd job
+  filters new issues with zero-token rules, scores the survivors against a
+  weighted OKR rubric, and routes them to Todoist or a holding queue.
 ---
 
 # oss-lab: Issue Scout Loop
@@ -97,7 +95,7 @@ Flow controls:
   cap lives in one place, `OSS_LAB_WIP_CAP` in `scripts/lib.sh`, and is
   passed to the scorer as `$WIP_CAP`, so raising it does not leave a
   stale number in the prompt. Override per run with the same variable.
-- **Release-cycle correction** — around code freeze, feature work is
+- **Release-cycle correction:** around code freeze, feature work is
   penalized and stabilization work is boosted (static config, updated
   quarterly in prompt.md).
 - **Queue decay:** the weekly pass first revalidates every queued issue

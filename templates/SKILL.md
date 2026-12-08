@@ -1,6 +1,9 @@
 ---
 name: __NAME__
-description: TODO — one sentence on what this skill does and when Claude should trigger it.
+description: TODO (one sentence on what this skill does and when Claude should trigger it)
+# User-invoked only (runs as /__NAME__, never on the model's own). Uncomment, then
+# make the description one short line for a person. See docs/skill-spec.md.
+# disable-model-invocation: true
 ---
 
 # __NAME__

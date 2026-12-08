@@ -1,23 +1,24 @@
 ---
 name: desktop-organizer
-description: Organize loose Screenshot images and PDF files in a directory (typically ~/Desktop) into categorized folders named `YYYY-MM-DD_short-description`, grouped by filename prefix/theme using the earliest date in each group. Use when the user asks to "organize my Desktop", "clean up screenshots", "tidy these PDFs", or otherwise wants loose `.png`/`.pdf` files sorted into themed dated folders.
+disable-model-invocation: true
+description: Sort loose screenshots and PDFs in a folder (default ~/Desktop) into themed, dated folders, after you approve the proposed grouping.
 ---
 
 # Desktop Organizer
 
 ## Workflow
 
-1. **Inventory** — List the target directory (default `~/Desktop`). Use `ls -la` and pipe long output to a file if needed; do not try to read 400+ lines inline.
-2. **Group** — Cluster files by filename prefix/theme (see grouping rules below).
-3. **Propose** — Show the user a table of proposed folders + file counts before moving anything. Ask the three standard questions.
-4. **Confirm** — Wait for user answers.
-5. **Execute** — Create folders, then `mv` files using globs.
-6. **Verify** — Confirm no loose `.png` or `.pdf` remain; report counts per folder.
-7. **Describe (optional)** — If the user wants untitled screenshots made scannable, rename them by content (see "Descriptive renaming" below). Offer this when an `uncategorized-screenshots` bucket ends up large.
+1. **Inventory**: List the target directory (default `~/Desktop`). Use `ls -la` and pipe long output to a file if needed; do not try to read 400+ lines inline.
+2. **Group**: Cluster files by filename prefix/theme (see grouping rules below).
+3. **Propose**: Show the user a table of proposed folders + file counts before moving anything. Ask the three standard questions.
+4. **Confirm**: Wait for user answers.
+5. **Execute**: Create folders, then `mv` files using globs.
+6. **Verify**: Confirm no loose `.png` or `.pdf` remain; report counts per folder.
+7. **Describe (optional)**: If the user wants untitled screenshots made scannable, rename them by content (see "Descriptive renaming" below). Offer this when an `uncategorized-screenshots` bucket ends up large.
 
 ## Grouping rules
 
-**Folder name format:** `YYYY-MM-DD_short-description` where the date is the **earliest** date among files in the group (parsed from the filename, not mtime — filenames have reliable dates from screenshot/save time).
+**Folder name format:** `YYYY-MM-DD_short-description` where the date is the **earliest** date among files in the group (parsed from the filename, not mtime: filenames have reliable dates from screenshot/save time).
 
 **Screenshots:** Group by the prefix before `_Screenshot` or `-Screenshot`. Examples:
 - `aws_Screenshot 2026-01-20 at 7.36.58 PM.png` → group `aws`
@@ -25,29 +26,29 @@ description: Organize loose Screenshot images and PDF files in a directory (typi
 - `2026-03-31_gcp-billing-Screenshot 2026-03-31 at 3.12.49 PM.png` → group `gcp-billing` (already-prefixed; treat the theme token as the group)
 - `Screenshot 2026-03-19 at 3.53.56 PM.png` (no prefix) → goes to the uncategorized bucket
 
-**PDFs:** PDFs rarely share a prefix. Cluster by topic from the filename — e.g., textbooks together, recurring receipts together, one-offs each in their own folder. When in doubt, give a one-off PDF its own folder rather than forcing it into a weak group.
+**PDFs:** PDFs rarely share a prefix. Cluster by topic from the filename, e.g., textbooks together, recurring receipts together, one-offs each in their own folder. When in doubt, give a one-off PDF its own folder rather than forcing it into a weak group.
 
-**Singletons:** A single file still gets its own dated folder — that's the point of the organization.
+**Singletons:** A single file still gets its own dated folder: that's the point of the organization.
 
 ## The three standard questions
 
 Always ask before executing:
 
-1. **Already-prefixed files** (e.g., `2026-04-01_rent-Screenshot…`) — fold into the matching theme folder, or leave alone?
-2. **Untitled `Screenshot YYYY-MM-DD …` files** — bundle into one `YYYY-MM-DD_uncategorized-screenshots` folder, or split by month?
-3. **Non-Screenshot PNGs** (e.g., `cursor-2025.png`, `care.png`, `www.example.com_*.png`) — include in screenshot folders, or skip?
+1. **Already-prefixed files** (e.g., `2026-04-01_rent-Screenshot…`): fold into the matching theme folder, or leave alone?
+2. **Untitled `Screenshot YYYY-MM-DD …` files**: bundle into one `YYYY-MM-DD_uncategorized-screenshots` folder, or split by month?
+3. **Non-Screenshot PNGs** (e.g., `cursor-2025.png`, `care.png`, `www.example.com_*.png`): include in screenshot folders, or skip?
 
 For uncategorized PDFs that don't fit any theme, propose a `YYYY-MM-DD_uncategorized-pdfs` folder rather than leaving them loose.
 
 ## Execution gotchas
 
 - **Use globs with `mv`, not fully-quoted filenames.** Filenames with spaces, em-dashes, parentheses, or non-ASCII cause intermittent "No such file or directory" errors even when correctly quoted. Globs (`mv prefix_*.png target/`) are reliable.
-  - **Root cause for macOS screenshots:** the space before `AM`/`PM` is a **narrow no-break space (U+202F)**, not a regular space — bytes `M-bM-^@M-/` under `cat -A`. A quoted `"… 3.06.21 PM.png"` typed with a normal space will never match. Glob on the ASCII date/time digits instead: `mv $D/Screenshot*"2026-05-14 at 3.06.21"*.png "$D/newname.png"`. Verify the bytes with `ls <dir>/Screenshot*<time>*.png | cat -A` if `mv` mysteriously can't stat a file that `ls` clearly shows.
+  - **Root cause for macOS screenshots:** the space before `AM`/`PM` is a **narrow no-break space (U+202F)**, not a regular space (bytes `M-bM-^@M-/` under `cat -A`). A quoted `"… 3.06.21 PM.png"` typed with a normal space will never match. Glob on the ASCII date/time digits instead: `mv $D/Screenshot*"2026-05-14 at 3.06.21"*.png "$D/newname.png"`. Verify the bytes with `ls <dir>/Screenshot*<time>*.png | cat -A` if `mv` mysteriously can't stat a file that `ls` clearly shows.
 - **Don't rely on `cd` in compound commands.** Shell state does not persist between calls and a `cd x && mv …` chain may run the `mv` from the original directory (files "not found" though they exist). Use absolute paths throughout, or set `D="/abs/path"` once and prefix every operand with `$D/`.
 - **`ls -1` may include `.` and `..`** when the user has `setopt GLOB_DOTS` or similar zsh config. For accurate counts use `ls -1A` or `find <dir> -maxdepth 1 -type f | wc -l`.
 - **Chain moves with `&&`** so one failure stops the batch and surfaces the error rather than silently leaving files behind.
-- **Files for non-glob-friendly groups** (single special-char filenames like `"Order received – Starting Arts.pdf"`) — quote and move individually; don't try to glob.
-- **After moving, verify with `ls *.png` and `ls *.pdf`** in the source dir — should produce "no matches found" if complete.
+- **Files for non-glob-friendly groups** (single special-char filenames like `"Order received – Starting Arts.pdf"`): quote and move individually; don't try to glob.
+- **After moving, verify with `ls *.png` and `ls *.pdf`** in the source dir (should produce "no matches found" if complete).
 
 ## Descriptive renaming (optional)
 

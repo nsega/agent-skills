@@ -1,14 +1,11 @@
 ---
 name: dual-model-debate
+disable-model-invocation: true
 description: >-
-  Run a moderated dialectic between two models from two labs to decide a
-  question. Claude (via Claude Code) and GPT (via the Codex CLI) each argue their honest read, exchange rebuttals, and a neutral Claude
-  synthesizes a recommended decision that surfaces the disagreements that
-  matter. Use whenever the user wants the two models to "debate", "hash out",
-  "argue both sides", get a "dialectic" or a decision on a design question or
-  tradeoff, or wants a stress-tested second opinion before committing to a
-  direction. Sibling to dual-model-review (which reviews a diff); this one
-  decides an open question.
+  Two-model debate that decides an open question: Claude and GPT (via Codex)
+  argue and rebut, then a neutral Claude writes a recommended decision with
+  the disagreements that matter. Sends the packet to another lab and costs
+  money.
 ---
 
 # dual-model-debate

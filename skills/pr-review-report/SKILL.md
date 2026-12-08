@@ -1,16 +1,9 @@
 ---
 name: pr-review-report
+disable-model-invocation: true
 description: >-
-  Run a PR review in a background subagent and save the result as a Markdown
-  report, so the main session keeps working and receives only a short
-  completion notice. The main session first reads the PR and writes a review
-  brief (change type, hypotheses to verify, required checks) tailored to that
-  PR, then hands it to a read-only reviewer. Use this when the user wants a
-  review saved to a file, wants to keep working while a PR is reviewed, wants
-  to compare review runs (models, effort levels, tools), wants to re-review a
-  PR after fixes and see which earlier findings were resolved, or invokes
-  /pr-review-report. For an inline merge verdict in the conversation, use
-  pr-review instead.
+  Review a PR in a background subagent from a PR-specific brief and save the
+  result as a Markdown report. Reruns track earlier findings by ID.
 argument-hint: <PR number> [--effort <level>] [--fresh] [extra focus]
 ---
 
