@@ -26,6 +26,7 @@ immediately: no copy step. The same `SKILL.md` format works for Codex.
 | `pr-review-report` | user: `/pr-review-report` | Background PR review with a PR-specific brief: main reads the change and decides how to review it, a read-only subagent verifies and saves a Markdown report, and main gets a short notice. Reruns after fixes track each earlier finding by ID (Fixed / Still open / Regression) | `/pr-review-report <PR> [--effort high] [--fresh]`, typed by you |
 | `pr-visual-review` | model | PR review with sequence/class/flow diagrams (only when structurally warranted) | You need the *structure* of a change: call flow, blast radius, class relationships |
 | `repo-deepwiki` | model | Generate a DeepWiki-style, citation-heavy architecture wiki for a repo | Onboarding to or documenting a codebase: "describe this repo", "architecture overview", "how is this project structured?" |
+| `retro` | user: `/retro` | Looks back at a session and suggests changes to the agent's setup across seven areas (navigation, automated checks, coding standards, always-loaded instruction files, tool cost, rules that change nothing, access to information), most severe first. Prefers a deterministic check over a written rule, reads only this project's session logs, and changes nothing itself | `/retro`, typed by you |
 
 Current model IDs and effort defaults for the two `dual-model-*` skills live in
 `models/dual-model.json`; edit it, then run `make models`.
