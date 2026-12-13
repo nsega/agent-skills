@@ -2,9 +2,9 @@
 set -euo pipefail
 # Zero-token checks on retro's SKILL.md: the user-invoked flag, the seven
 # areas with their "Use when" lines, the severity order, the check-over-rule
-# principle, the suggest-only rule, the friction-log routing line, the
-# transcript scope rule, the steering-text pointer, the empty and not-found
-# cases, the house style and the length cap.
+# principle, the suggest-only rule and its --fix ban, the friction-log routing
+# line, the transcript scope and identity rules, the steering-text pointer, the
+# empty and not-found cases, the house style and the length cap.
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SKILL="$HERE/../SKILL.md"
 MAX_LINES=50
@@ -57,19 +57,28 @@ has "unwired or broken"   && ok || bad "check-over-rule: does not look for an un
 has "suggests only"               && ok || bad "missing the suggest-only rule"
 has "edits no file"               && ok || bad "suggest-only rule does not say it edits no file"
 has "nothing that changes state"  && ok || bad "suggest-only rule does not forbid state changes"
+# the words above can stay while a fixer is let back in, so pin the ban itself
+has 'No `--fix`, no install'      && ok || bad "suggest-only rule does not forbid --fix and installs"
 
 # routing: delegable work goes to the friction log, which the user runs
 line_has "/friction-log" "tell the user to run" && ok || bad "routing line does not tell the user to run /friction-log"
 
 # transcript scope: current session by default, this project only, never the work identity
-has "current session"              && ok || bad "scope: current session is not the default"
+has "By default, review the current session" && ok || bad "scope: current session is not the default"
 has "never glob across projects"   && ok || bad "scope: cross-project glob not ruled out"
+# an added line can bring a glob back while the ban above still reads fine
+! has "projects/*"                 && ok || bad "scope: a glob over ~/.claude/projects/"
 # shellcheck disable=SC2088  # the literal "~/.claude-work" is the text searched for
 line_has "~/.claude-work" "never"  && ok || bad "scope: ~/.claude-work not named as off limits"
-# the identity is checked, not assumed: under another config dir, a named
-# session would otherwise be looked up in the personal identity's folder
-has "printenv CLAUDE_CONFIG_DIR"   && ok || bad "scope: no read-only check of which identity is running"
+# the identity is checked, not assumed, and before any log is read: under
+# another config dir, a named session would otherwise be looked up in the
+# personal identity's folder. Only the default folder counts as personal,
+# and another identity gets the current session and nothing else.
+has 'Before reading any log, run `printenv CLAUDE_CONFIG_DIR`' && ok || bad "scope: no read-only check of which identity is running, before any log is read"
+has 'Unset or `$HOME/.claude` is the personal identity' && ok || bad "scope: the personal identity is not just an unset or default CLAUDE_CONFIG_DIR"
+! line_has "personal identity" ".claude-work" && ok || bad "scope: the work folder is counted as the personal identity"
 line_has "CLAUDE_CONFIG_DIR" "current session only" && ok || bad "scope: another identity is not held to the current session"
+line_has "CLAUDE_CONFIG_DIR" "named session cannot be read" && ok || bad "scope: another identity may still read a named session"
 
 # steering text follows this repo's spec
 has "docs/skill-spec.md" && ok || bad "no pointer to docs/skill-spec.md"
