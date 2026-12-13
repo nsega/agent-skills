@@ -66,6 +66,8 @@ For each channel or registry declared in the affected service's manifest:
    still needs it (grep for imports, check other deps' requirements).
 3. State keep/drop with evidence. Do not list candidates; deliver verdicts. If verification is
    inconclusive, say "needs human check" rather than "possibly unused".
+   A "needs human check" item names the command you tried and why it could not run. Never hand
+   the human a check you could have run. A check that did not run is "inconclusive", never a pass.
 
 ### 6. Lockfile hygiene
 

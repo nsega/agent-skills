@@ -137,6 +137,9 @@ count, a `git show` excerpt, a CI result) and must end with a scoped action.
 - Never write "possibly", "might", or "could" without the check that resolves
   it. If a check is inconclusive, write "Needs human check" and say what a
   human should look at.
+- A "needs human check" item names the command you tried and why it could not
+  run. Never hand the human a check you could have run. A check that did not
+  run is "inconclusive", never a pass.
 - A finding you could not verify is omitted, not hedged.
 - Each hypothesis in the brief gets a verdict: Confirmed, Refuted, or Needs
   human check, with evidence.
