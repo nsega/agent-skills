@@ -2,9 +2,9 @@
 set -euo pipefail
 # Zero-token checks on retro's SKILL.md: the user-invoked flag, the seven
 # areas with their "Use when" lines, the severity order, the check-over-rule
-# principle, the suggest-only rule, the friction-log routing line, the
-# transcript scope and identity rules, the steering-text pointer, the empty and
-# not-found cases, the house style and the length cap.
+# principle, the suggest-only rule and its --fix ban, the friction-log routing
+# line, the transcript scope and identity rules, the steering-text pointer, the
+# empty and not-found cases, the house style and the length cap.
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SKILL="$HERE/../SKILL.md"
 MAX_LINES=50
@@ -57,6 +57,8 @@ has "unwired or broken"   && ok || bad "check-over-rule: does not look for an un
 has "suggests only"               && ok || bad "missing the suggest-only rule"
 has "edits no file"               && ok || bad "suggest-only rule does not say it edits no file"
 has "nothing that changes state"  && ok || bad "suggest-only rule does not forbid state changes"
+# the words above can stay while a fixer is let back in, so pin the ban itself
+has 'No `--fix`, no install'      && ok || bad "suggest-only rule does not forbid --fix and installs"
 
 # routing: delegable work goes to the friction log, which the user runs
 line_has "/friction-log" "tell the user to run" && ok || bad "routing line does not tell the user to run /friction-log"
