@@ -6,13 +6,13 @@
 # apply to every case. Expectations come from the case's assertions. Result:
 #   {id, name, pass, valid, validity_failures[], expectation_failures[], objects[]}
 #
-# The parse mirrors oss_lab_parse_scores (scripts/lib.sh:365-368), so a reply
+# The parse mirrors oss_lab_parse_scores (scripts/lib.sh), so a reply
 # the runner would act on is graded on the same objects. Strict JSONL (no prose,
-# no fences) is a separate validity rule, because prompt.md:7-8 asks for it
+# no fences) is a separate validity rule, because prompt.md asks for it
 # even though the runner tolerates its absence.
 
-def W: {okr_alignment: 0.3, consistency: 0.3, impact: 0.2, feasibility: 0.2};
-def axes: ["okr_alignment", "consistency", "impact", "feasibility"];
+def W: {okr_alignment: 0.3, consistency: 0.3, feasibility: 0.4};
+def axes: W | keys_unsorted;
 def weighted($s): [axes[] as $a | W[$a] * ($s[$a] // 0)] | add;
 def claimed($o): ($o.claimed_by // null) | (type == "string" and length > 0);
 
@@ -28,7 +28,7 @@ def claimed($o): ($o.claimed_by // null) | (type == "string" and length > 0);
 | [
     (if ($objs | length) == 0 then "no parseable scoring object" else empty end),
     ($lines[] | select((try fromjson catch null) | type != "object")
-       | "non-JSON line (prompt.md:7-8 asks for JSONL only): \(.[0:80])"),
+       | "non-JSON line (prompt.md asks for JSONL only): \(.[0:80])"),
     ($objs | group_by(.issue)[] | select(length > 1) | "duplicate object for \(.[0].issue)"),
     ($objs[] | select(.issue as $i | $inputs | index($i) | not)
        | "object for an issue not in the input: \(.issue)"),
@@ -47,7 +47,7 @@ def claimed($o): ($o.claimed_by // null) | (type == "string" and length > 0);
              then "\(.issue): rationale_consistency missing" else empty end),
           (if ["todoist", "queue", "drop"] | index($o.route) | not
              then "\(.issue): route \(.route | tojson) not in todoist|queue|drop" else empty end),
-          # routing rules (prompt.md:116-128)
+          # routing rules (prompt.md)
           ((.weighted_total // 0) as $wt
           | if claimed($o) then (if .route != "drop" then "\(.issue): claimed_by set but route \(.route)" else empty end)
              elif $wt >= 7.0 then
@@ -58,7 +58,7 @@ def claimed($o): ($o.claimed_by // null) | (type == "string" and length > 0);
              else (if .route != "drop" then "\(.issue): \($wt) < 5.0 routed \(.route)" else empty end)
              end)
         )),
-    # WIP cap (prompt.md:123-128): never exceed the remaining budget
+    # WIP cap (prompt.md): never exceed the remaining budget
     (([$objs[] | select(.route == "todoist")] | length) as $t
      | if $t > $budget then "\($t) todoist routes exceed WIP budget \($budget) (WIP_COUNT=\($wip_count), WIP_CAP=\($wip_cap))" else empty end)
   ] as $validity

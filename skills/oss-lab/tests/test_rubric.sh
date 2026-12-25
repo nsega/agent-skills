@@ -19,6 +19,23 @@ same() { [ "$2" = "$WANT" ] && ok || bad "weights: $1 has $2, lib.sh has $WANT";
 pairs() { jq -cSRn '[inputs | split(" ") | {(.[0]): (.[1] | tonumber)}] | add'; }
 same prompt.md "$(sed -nE 's/^\*\*([a-z_]+) \(weight ([0-9.]+)\)\*\*.*/\1 \2/p' "$SKILL/prompt.md" | pairs)"
 same SKILL.md "$(sed -nE 's/^\| ([a-z_]+) \| ([0-9.]+) \|.*/\1 \2/p' "$SKILL/SKILL.md" | pairs)"
+same grade.jq "$(jq -ncS "$(sed -nE 's/^def W: (.*);$/\1/p' "$SKILL/evals/grade.jq")")"
+same build_evals.py "$(sed -nE 's/^W = //p' "$SKILL/evals/build_evals.py" | jq -cS .)"
+
+# Every issue in the evals has a band for each axis, a total range those bands
+# give, and a route that range can reach.
+jq -e --argjson w "$WANT" '
+    [ .evals[].assertions | map(select(.issue)) | group_by(.issue)[]
+      | (map(select(.type == "band") | {(.axis): .}) | add) as $b
+      | (map({(.type): .}) | add) as $a
+      | def total($end): [$w | to_entries[] | .value * $b[.key][$end]] | add;
+        ($b | keys) == ($w | keys)
+        and (total("min") - $a.total_range.min | fabs) < 0.01
+        and (total("max") - $a.total_range.max | fabs) < 0.01
+        and (if $a.route.equals == "todoist" then $a.total_range.min >= 7
+             elif $a.route.equals == "drop" and $a.claimed_by.equals == null then $a.total_range.max < 5
+             else true end) ] | length > 0 and all' "$SKILL/evals/evals.json" >/dev/null \
+  && ok || bad "evals.json: a case does not follow the rubric (run build_evals.py after a change)"
 
 # The example reply in the prompt follows the same rubric.
 sed -n '/^```json$/,/^```$/p' "$SKILL/prompt.md" | sed '/^```/d' | jq -e --argjson w "$WANT" '
