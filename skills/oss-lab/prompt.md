@@ -34,8 +34,14 @@ a reviewer would cite? Judge the change here, not its area.
   or docs wording, or anything outside kubernetes-sigs/kueue.
 
 **consistency (weight 0.3)**: area focus. Reviewers are named per area, so
-merged work counts most when it piles up in one. If an issue touches two
-areas, use the one where the code would change.
+merged work counts most when it piles up in one. An integration's own
+webhook, defaulting or MultiKueue adapter counts as that integration, and a
+new test counts as the area it tests. CI, kueuectl, KueueViz and the website
+stay at 0-1, whatever area they show or run.
+
+If a bug or a feature fits several areas, take the one where the wrong
+behaviour is, or the highest band when that is not clear. If a cleanup or a
+flake does, take the lowest band, even when it is also labelled a bug.
 
 - **9-10**: Topology-Aware Scheduling (TAS), and elastic workload slices
   where they meet TAS.
@@ -45,7 +51,7 @@ areas, use the one where the code would change.
   scheduler library integration, other job integrations, elastic workload
   slices without TAS.
 - **2-4**: the rest of kueue: preemption, fair sharing, quota, MultiKueue,
-  DRA, webhooks.
+  DRA, provisioning and other admission checks, other webhooks.
 - **0-1**: tooling, CI, kueuectl, KueueViz, website. Any other repository
   is 0.
 

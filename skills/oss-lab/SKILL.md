@@ -85,6 +85,13 @@ below are deliberate, not incidental:
 | consistency | 0.3 | Area focus: TAS 9–10, workload integrations 7–8, neighbours 5–6, other kueue 2–4, tooling 0–1 |
 | feasibility | 0.4 | Merge chance: cause or fix stated, one PR, no open design decision, not a maintainer's quick fix |
 
+An integration's own webhook, defaulting or MultiKueue adapter counts as
+that integration, and a new test as the area it tests. CI, kueuectl,
+KueueViz and the website stay at 0–1, whatever area they show or run. A bug
+or a feature that fits several areas goes to the one with the wrong
+behaviour, or to the highest band when that is not clear. A cleanup or a
+flake goes to the lowest band, even when it is also labelled a bug.
+
 The goal is to become a kueue area reviewer, TAS first. The keys are older
 than their meanings and stay as they are, so the state files keep their
 format. By the bands, work outside kueue reaches 4.6 at most, so it drops.
@@ -156,16 +163,15 @@ copy agrees.
   2026-07, and the O4 plan parks them. Anchors are now a primary (kueue)
   and secondary (kubernetes/kubernetes) line with explicit 0–10 bands, and
   SIG membership alone no longer counts as continuity.
-
 - 2026-12: three axes (0.3 / 0.3 / 0.4) in place of four, thresholds
   unchanged. The goal is now a reviewer nomination in one kueue area, so
   the first axis asks whether a nomination would cite the PR, the second
   ranks areas with TAS first, and merge chance weighs most. `impact` is
   gone: in past queue scores it ranked the issues that landed below the
   rest. The release-cycle correction is gone too, since a scorer without
-  tools cannot look up the phase. This settles the five wording questions
-  that were open for 2026-10. The new prompt had not been scored by a model when
-  it was written; compare it with real outcomes after 8 weeks.
+  tools cannot look up the phase. A tie-break now settles issues that fit
+  several areas. No model had scored with the new prompt when it was
+  written; compare it with real outcomes after 8 weeks.
 
 ## Trust boundary
 

@@ -52,6 +52,18 @@ got="$(low TAS) $(low LeaderWorkerSet) $(low 'labels in metrics') $(low 'rest of
 [ "$got" = "9 7 5 2 0" ] && ok \
   || bad "areas: TAS, integrations, neighbours, other kueue, tooling must start at 9 7 5 2 0, got: $got"
 
+[ "$(low 'admission checks')" = 2 ] && ok || bad "areas: provisioning and other admission checks belong to 2-4"
+
+# The tie-break for issues that fit several areas.
+FLAT="$(tr '\n' ' ' < "$SKILL/prompt.md")"
+for rule in "own webhook, defaulting or MultiKueue adapter counts as that integration" \
+            "a new test counts as the area it tests" \
+            "CI, kueuectl, KueueViz and the website stay at 0-1, whatever area they show or run" \
+            "a bug or a feature fits several areas, take the one where the wrong behaviour is, or the highest band" \
+            "a cleanup or a flake does, take the lowest band, even when it is also labelled a bug"; do
+  grep -qF "$rule" <<<"$FLAT" && ok || bad "areas: prompt.md lacks the tie-break '$rule'"
+done
+
 grep -nE 'v[0-9]+\.[0-9]|[0-9]\.[0-9]{2}|release-[0-9]|[Ff]reeze' "$SKILL/prompt.md" >&2 \
   && bad "prompt.md must not name a release: it goes stale" || ok
 
