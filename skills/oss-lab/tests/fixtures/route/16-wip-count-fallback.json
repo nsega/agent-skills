@@ -87,7 +87,6 @@
         "scores": {
           "okr_alignment": 8,
           "consistency": 8,
-          "impact": 8,
           "feasibility": 8
         },
         "weighted_total": 8.0,
@@ -98,9 +97,8 @@
         "issue": "kubernetes-sigs/kueue#902172",
         "scores": {
           "okr_alignment": 7,
-          "consistency": 7,
-          "impact": 9,
-          "feasibility": 8
+          "consistency": 9,
+          "feasibility": 7
         },
         "weighted_total": 7.6,
         "rationale_consistency": "synthetic rationale for kubernetes-sigs/kueue#902172",

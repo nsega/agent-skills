@@ -21,10 +21,9 @@
       {
         "issue": "kubernetes-sigs/kueue#902111",
         "scores": {
-          "okr_alignment": 8,
-          "consistency": 8,
-          "impact": 9,
-          "feasibility": 8
+          "okr_alignment": 7,
+          "consistency": 7,
+          "feasibility": 10
         },
         "weighted_total": 8.2,
         "rationale_consistency": "Extends the LWS e2e line.",

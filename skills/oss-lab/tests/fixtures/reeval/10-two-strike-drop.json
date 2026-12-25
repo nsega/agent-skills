@@ -15,8 +15,7 @@
         "scores": {
           "okr_alignment": 4,
           "consistency": 4,
-          "impact": 4,
-          "feasibility": 6
+          "feasibility": 5
         },
         "weighted_total": 4.4,
         "rationale_consistency": "prior rationale",
@@ -28,7 +27,6 @@
         "scores": {
           "okr_alignment": 5,
           "consistency": 5,
-          "impact": 5,
           "feasibility": 5
         },
         "weighted_total": 5.0,
@@ -39,9 +37,8 @@
         "issue": "kubernetes-sigs/kueue#902783",
         "scores": {
           "okr_alignment": 4,
-          "consistency": 5,
-          "impact": 4,
-          "feasibility": 7
+          "consistency": 7,
+          "feasibility": 4
         },
         "weighted_total": 4.9,
         "rationale_consistency": "prior rationale",
@@ -51,10 +48,9 @@
       {
         "issue": "kubernetes/kubernetes#902784",
         "scores": {
-          "okr_alignment": 3,
+          "okr_alignment": 5,
           "consistency": 9,
-          "impact": 3,
-          "feasibility": 4
+          "feasibility": 2
         },
         "weighted_total": 4.99,
         "rationale_consistency": "prior rationale",
@@ -75,10 +71,9 @@
       {
         "issue": "kubernetes-sigs/kueue#902781",
         "scores": {
-          "okr_alignment": 4,
-          "consistency": 4,
-          "impact": 4,
-          "feasibility": 5
+          "okr_alignment": 3,
+          "consistency": 3,
+          "feasibility": 6
         },
         "weighted_total": 4.2,
         "rationale_consistency": "synthetic rationale for kubernetes-sigs/kueue#902781",
@@ -88,9 +83,8 @@
         "issue": "kubernetes-sigs/kueue#902782",
         "scores": {
           "okr_alignment": 4,
-          "consistency": 5,
-          "impact": 4,
-          "feasibility": 7
+          "consistency": 7,
+          "feasibility": 4
         },
         "weighted_total": 4.9,
         "rationale_consistency": "synthetic rationale for kubernetes-sigs/kueue#902782",
@@ -101,7 +95,6 @@
         "scores": {
           "okr_alignment": 5,
           "consistency": 5,
-          "impact": 5,
           "feasibility": 5
         },
         "weighted_total": 5.0,
@@ -112,9 +105,8 @@
         "issue": "kubernetes/kubernetes#902784",
         "scores": {
           "okr_alignment": 4,
-          "consistency": 5,
-          "impact": 4,
-          "feasibility": 7
+          "consistency": 7,
+          "feasibility": 4
         },
         "weighted_total": 4.9,
         "rationale_consistency": "synthetic rationale for kubernetes/kubernetes#902784",
@@ -125,7 +117,6 @@
         "scores": {
           "okr_alignment": 3,
           "consistency": 3,
-          "impact": 3,
           "feasibility": 3
         },
         "weighted_total": 3.0,

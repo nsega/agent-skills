@@ -16,7 +16,6 @@
         "scores": {
           "okr_alignment": 6,
           "consistency": 6,
-          "impact": 6,
           "feasibility": 6
         },
         "weighted_total": 6.0,
@@ -28,7 +27,6 @@
         "scores": {
           "okr_alignment": 6,
           "consistency": 6,
-          "impact": 6,
           "feasibility": 6
         },
         "weighted_total": 6.0,
@@ -40,7 +38,6 @@
         "scores": {
           "okr_alignment": 6,
           "consistency": 6,
-          "impact": 6,
           "feasibility": 6
         },
         "weighted_total": 6.0,
@@ -52,7 +49,6 @@
         "scores": {
           "okr_alignment": 6,
           "consistency": 6,
-          "impact": 6,
           "feasibility": 6
         },
         "weighted_total": 6.0,
@@ -71,8 +67,7 @@
         "scores": {
           "okr_alignment": 7,
           "consistency": 7,
-          "impact": 7,
-          "feasibility": 9
+          "feasibility": 8
         },
         "weighted_total": 7.4,
         "rationale_consistency": "synthetic rationale for kubernetes-sigs/kueue#902761",
@@ -84,8 +79,7 @@
         "scores": {
           "okr_alignment": 7,
           "consistency": 8,
-          "impact": 8,
-          "feasibility": 10
+          "feasibility": 9
         },
         "weighted_total": 8.1,
         "rationale_consistency": "synthetic rationale for kubernetes-sigs/kueue#902762",
@@ -94,10 +88,9 @@
       {
         "issue": "kubernetes/kubernetes#902763",
         "scores": {
-          "okr_alignment": 6,
-          "consistency": 6,
-          "impact": 7,
-          "feasibility": 10
+          "okr_alignment": 7,
+          "consistency": 7,
+          "feasibility": 7
         },
         "weighted_total": 7.0,
         "rationale_consistency": "synthetic rationale for kubernetes/kubernetes#902763",
@@ -107,9 +100,8 @@
         "issue": "kubernetes-sigs/gateway-api-inference-extension#902764",
         "scores": {
           "okr_alignment": 6,
-          "consistency": 7,
-          "impact": 7,
-          "feasibility": 8
+          "consistency": 9,
+          "feasibility": 6
         },
         "weighted_total": 6.9,
         "rationale_consistency": "synthetic rationale for kubernetes-sigs/gateway-api-inference-extension#902764",

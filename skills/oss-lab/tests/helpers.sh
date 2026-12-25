@@ -20,9 +20,9 @@ axes_for() {
     ($t * 10 | round) as $n
     | first(range(20; -1; -1) as $x
             | ($n - 3 * $x) as $r
-            | select($r >= 0 and $r % 2 == 0 and $r / 2 <= 20) | [$x, $r / 2])
+            | select($r >= 0 and $r % 4 == 0 and $r / 4 <= 10) | [$x, $r / 4])
     | {okr_alignment: ((.[0] + 1) / 2 | floor), consistency: (.[0] / 2 | floor),
-       impact: ((.[1] + 1) / 2 | floor), feasibility: (.[1] / 2 | floor)}'
+       feasibility: .[1]}'
 }
 
 # build_mockbin <dir>
@@ -34,6 +34,8 @@ axes_for() {
 build_mockbin() {
   local d="$1"; mkdir -p "$d"
   export GIT_CONFIG_GLOBAL="$d/gitconfig" GIT_CONFIG_NOSYSTEM=1
+  # The cases use issues from three repositories; the scout's default is one.
+  export OSS_LAB_REPOS="kubernetes/kubernetes kubernetes-sigs/kueue kubernetes-sigs/gateway-api-inference-extension"
   printf '[user]\n\tname = test\n\temail = test@example.com\n[init]\n\tdefaultBranch = main\n' > "$GIT_CONFIG_GLOBAL"
 
   cat > "$d/claude" <<'EOF'

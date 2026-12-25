@@ -27,12 +27,12 @@ Every weekday hour (09:00–18:00), a launchd job runs one iteration:
    scorer can see a claim that left no assignee and no PR.
 3. **Guard:** if nothing survives, exit before Claude starts.
 4. **Score (Claude, the only paid step):** surviving issues are scored
-   0–10 on four weighted axes (see Rubric). The scorer runs with
+   0–10 on three weighted axes (see Rubric). The scorer runs with
    `--tools ""`, so it holds no tools at all: issue bodies are attacker-
    controlled text, and its output is auto-POSTed to Todoist and pushed
    to the state repo, so a tool-less scorer has no way to act on an
    injected instruction (see Trust boundary). The runner then computes
-   `weighted_total` itself from the four axes rather than trusting the
+   `weighted_total` itself from the axes rather than trusting the
    model's arithmetic, and logs a note when the two differ.
 5. **Route (bash):** high scores become tasks, mid scores go to a
    re-evaluation queue, low scores are recorded and dropped. The route is
@@ -70,11 +70,9 @@ below are deliberate, not incidental:
   have led to duplicated effort.
 - **No hoarding.** The WIP cap (8 active tasks) exists so the loop
   never queues up more claimed work than will actually be delivered.
-- **Depth over breadth.** The consistency axis anchors scoring to the
-  code areas and reviewers where contributions have actually landed,
-  ranked as an active primary line and a weaker secondary one: sustained
-  work in one corner of the project, not drive-by issue farming across
-  repos.
+- **Depth over breadth.** The area axis puts one part of kueue first
+  (TAS), then its neighbours: sustained work in one corner of the
+  project, not drive-by issue farming across repos.
 - **A human does the work.** Routing an issue to the task manager is
   where automation stops. Reading the issue, joining the discussion,
   and writing the fix are manual and human-owned.
@@ -83,10 +81,20 @@ below are deliberate, not incidental:
 
 | Axis | Weight | Measures |
 |---|---|---|
-| okr_alignment | 0.3 | Mergeable code/test contribution to a target repo |
-| consistency | 0.3 | Continuity with existing contribution line (code area and reviewers, primary line first) |
-| impact | 0.2 | Post-merge reach; test infra and flaky-test fixes rank high |
-| feasibility | 0.2 | Scoped effort and expected review round-trips |
+| okr_alignment | 0.3 | Nomination value: a substantial change with tests that a kueue reviewer nomination would cite |
+| consistency | 0.3 | Area focus: TAS 9–10, workload integrations 7–8, neighbours 5–6, other kueue 2–4, tooling 0–1 |
+| feasibility | 0.4 | Merge chance: cause or fix stated, one PR, no open design decision, not a maintainer's quick fix |
+
+An integration's own webhook, defaulting or MultiKueue adapter counts as
+that integration, and a new test as the area it tests. CI, kueuectl,
+KueueViz and the website stay at 0–1, whatever area they show or run. A bug
+or a feature that fits several areas goes to the one with the wrong
+behaviour, or to the highest band when that is not clear. A cleanup or a
+flake goes to the lowest band, even when it is also labelled a bug.
+
+The goal is to become a kueue area reviewer, TAS first. The keys are older
+than their meanings and stay as they are, so the state files keep their
+format. By the bands, work outside kueue reaches 4.6 at most, so it drops.
 
 Routing: weighted ≥ 7.0 → task manager · 5.0–6.9 → queue · < 5.0 → drop.
 
@@ -95,9 +103,6 @@ Flow controls:
   cap lives in one place, `OSS_LAB_WIP_CAP` in `scripts/lib.sh`, and is
   passed to the scorer as `$WIP_CAP`, so raising it does not leave a
   stale number in the prompt. Override per run with the same variable.
-- **Release-cycle correction:** around code freeze, feature work is
-  penalized and stabilization work is boosted (static config, updated
-  quarterly in prompt.md).
 - **Queue decay:** the weekly pass first revalidates every queued issue
   upstream (zero tokens, `oss_lab_revalidate_queue`) and drops the ones
   that closed, were assigned, or grew a linked PR; only the survivors are
@@ -135,13 +140,13 @@ Flow controls:
 
 ## Rubric governance
 
-The consistency anchors (contribution lines, code areas, reviewers,
-scoring bands) and the release phase live as static blocks in `prompt.md`
-and are reviewed monthly and quarterly respectively. Weight changes
-require a calibration note: compare routed tasks against actual outcomes
-(started / merged / abandoned) and record the adjustment rationale below.
+The area bands live as a static block in `prompt.md` and are reviewed
+monthly. Weight changes require a calibration note: compare the scores in
+`scores.jsonl` (see Configuration) against actual outcomes (started /
+merged / abandoned) and record the adjustment rationale below.
 The weights also live in `OSS_LAB_WEIGHTS` in `scripts/lib.sh`, which the
-runner uses to compute totals; a test fails until the two agree.
+runner uses to compute totals; `tests/test_rubric.sh` fails until every
+copy agrees.
 
 ### Calibration log
 
@@ -158,41 +163,15 @@ runner uses to compute totals; a test fails until the two agree.
   2026-07, and the O4 plan parks them. Anchors are now a primary (kueue)
   and secondary (kubernetes/kubernetes) line with explicit 0–10 bands, and
   SIG membership alone no longer counts as continuity.
-
-Open for the next monthly review (2026-10):
-
-- The 8–10 band reads "LeaderWorkerSet or another workload integration"
-  while the 6–7 band reads "kueue outside the test tree (controllers, TAS,
-  webhooks)". A workload-integration controller such as
-  `pkg/controller/jobs/mpijob` matches both, and the 2026-09-03 pass scored
-  kueue#12564 in the 8–10 band on that reading. Narrowing 8–10 to test-tree
-  work on a workload integration would resolve the overlap; it would have
-  moved that issue from 7.6 to roughly 7.0, so this is a wording question
-  rather than a routing one. Deferred deliberately, to keep anchor changes
-  on the monthly cadence.
-- The 8–10 band's clause "anything one of the reviewers above would
-  review" swallows the 6–7 band whole: tenzen-y and mimowo review kueue
-  controllers, TAS and webhooks too, so every kueue issue satisfies an
-  8–10 clause and consistency stops discriminating within kueue. This
-  already fired in the 2026-09-03 pass, whose kueue#12564 rationale cites
-  the clause by name. It is the wider form of the overlap above and wants
-  the same decision.
-- The "Familiar territory, repo-independent" anchor matches no band. Every
-  band is keyed to a repo or code area, and 0–3 requires "no anchor
-  overlap", so a Go table-driven test refactor outside the two named lines
-  has an anchor it is told to score against and nowhere to place it.
-  Either give that anchor a band or drop the bullet.
-- The impact axis names test infrastructure, flaky-test fixes, and active
-  threads or SIG mentions as high and cosmetic changes as low, but says
-  nothing about a user-facing correctness bug. A one-operator TAS admission
-  bug (scorer fixture `kueue-tas-controller-bug`) scored impact 6, 6, and 8
-  across three runs: the rubric gives no anchor either way. Routing was
-  unaffected (7.8–8.2, task every time), so this is a wording question.
-- The release-phase block still reads "v1.35 cycle" (last updated 2026-08)
-  and tells the scorer to "check SIG Release schedule", which a tool-less
-  scorer cannot do, so it guesses BEFORE or AFTER freeze and feasibility or
-  impact can shift by 1-2 points. State the phase explicitly when the block
-  is next updated.
+- 2026-12: three axes (0.3 / 0.3 / 0.4) in place of four, thresholds
+  unchanged. The goal is now a reviewer nomination in one kueue area, so
+  the first axis asks whether a nomination would cite the PR, the second
+  ranks areas with TAS first, and merge chance weighs most. `impact` is
+  gone: in past queue scores it ranked the issues that landed below the
+  rest. The release-cycle correction is gone too, since a scorer without
+  tools cannot look up the phase. A tie-break now settles issues that fit
+  several areas. No model had scored with the new prompt when it was
+  written; compare it with real outcomes after 8 weeks.
 
 ## Trust boundary
 
@@ -204,7 +183,7 @@ step is therefore sandboxed on both sides. It holds no tools
 `prompt.md` tells the model to treat input text as content to be scored
 rather than as instructions. The runner also validates every scored
 object before acting on it (an issue from this batch, a known route, and
-four numeric axis scores from 0 to 10, from which it computes the total),
+three numeric axis scores from 0 to 10, from which it computes the total),
 so a malformed or hallucinated result cannot become a task or a
 `seen.json` entry. This matters because the scorer's
 output is acted on automatically: tasks are created and state is pushed
@@ -234,11 +213,27 @@ Secrets and state never live in this repo:
 
 ```
 $OSS_LAB_STATE_DIR (default ~/.local/share/oss-lab)
-├── env        # GITHUB_TOKEN, TODOIST_TOKEN, TODOIST_PROJECT_ID
+├── env        # GITHUB_TOKEN, TODOIST_TOKEN, TODOIST_PROJECT_ID, OSS_LAB_REPOS
 ├── seen.json
 ├── queue.json
+├── scores.jsonl  # one line per scored issue
 ├── last_run
 └── last_reeval
+```
+
+`OSS_LAB_REPOS` names the repositories to scan, separated by spaces or new
+lines, `kubernetes-sigs/kueue` by default. A repeated name counts once, and
+a value that names none stops the run. The rubric scores for kueue only, so
+another repository also needs a change in `prompt.md`, or its issues drop.
+
+`scores.jsonl` only grows: time, issue, the three axes, total and the route
+the issue really took, from both passes. Nothing reads it back, and a
+failed write is only a warning in the log. The latest score of each issue,
+best first:
+
+```
+jq -nRr '[inputs | fromjson?] | group_by(.issue) | map(last) | sort_by(-.total)[]
+  | [.total, .route, .okr_alignment, .consistency, .feasibility, .issue, .time] | @tsv' scores.jsonl
 ```
 
 In the reference setup, `OSS_LAB_STATE_DIR` points at a clone of the
@@ -247,8 +242,10 @@ private `oss-lab-state` repo: after each iteration that changes
 (`scout: <date> <n> scored, <t> tasked, <m> queued`, or
 `reeval: <date> <n> rescored, <p> promoted, <s> stale-pruned, <d> dropped`
 after the weekly pass) and pushes, best-effort. A failed push never fails the
-iteration. `env`, `last_run(.pending)`, `last_reeval`, the `.cache/`
-directory, and logs stay untracked there.
+iteration. `env`, `scores.jsonl`, `last_run(.pending)`, `last_reeval`, the
+`.cache/` directory, and logs stay untracked there. Do not track
+`scores.jsonl` by hand: the runner would not commit its new lines, and
+`git pull --rebase` refuses to run over them, which stops the sync.
 
 Install: `make install-oss-lab`. It symlinks the skill into the
 personal Claude identity, copies the plist with the repo path rewritten

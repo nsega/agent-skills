@@ -14,11 +14,15 @@ LAST_RUN_FILE="$STATE_DIR/last_run"
 # shellcheck source=lib.sh
 source "$SKILL_DIR/scripts/lib.sh"
 
-REPOS=(
-  "kubernetes/kubernetes"
-  "kubernetes-sigs/kueue"
-  "kubernetes-sigs/gateway-api-inference-extension"
-)
+# Separated by any whitespace. Set OSS_LAB_REPOS in the state folder's env file
+# to change it. A read loop, because macOS's bash 3.2 has no mapfile.
+REPOS=()
+while IFS= read -r repo; do REPOS+=("$repo"); done < <(
+  tr -s '[:space:]' '\n' <<<"${OSS_LAB_REPOS:-kubernetes-sigs/kueue}" | awk 'NF && !seen[$0]++')
+if (( ${#REPOS[@]} == 0 )); then
+  echo "abort: OSS_LAB_REPOS names no repository (window not advanced)" >&2
+  exit 1
+fi
 
 # Labels that disqualify an issue before scoring (hard filter #1)
 EXCLUDE_LABELS=(

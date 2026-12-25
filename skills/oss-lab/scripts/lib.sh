@@ -20,7 +20,7 @@ OSS_LAB_DROP_BELOW="${OSS_LAB_DROP_BELOW:-5.0}"
 # Rubric weights: the runner computes weighted_total from the axes itself.
 # Not overridable (a weight change is a rubric change); a test keeps them in
 # step with prompt.md.
-OSS_LAB_WEIGHTS='{"okr_alignment":0.3,"consistency":0.3,"impact":0.2,"feasibility":0.2}'
+OSS_LAB_WEIGHTS='{"okr_alignment":0.3,"consistency":0.3,"feasibility":0.4}'
 # jq helper: show totals with one decimal ("7.0", not "7"); others as is.
 OSS_LAB_JQ_FMT='def fmt1: if type == "number" and ((. * 10) - (. * 10 | round) | fabs) < 1e-9
   then (. * 10 | round) as $n | "\($n / 10 | floor).\($n % 10)" else tostring end;'
@@ -460,6 +460,21 @@ oss_lab_route_scored() {
     elif .weighted_total >= $below then ["queue", ""]
     else ["drop", ""]
     end | @tsv'
+}
+
+# --- score record -------------------------------------------------------
+# Append scored issues (JSONL in $2, .route already the final one) to
+# scores.jsonl. Nothing reads it back, stdout stays empty, and a failure is
+# only a warning, so it cannot fail a run or change a route.
+oss_lab_record_scores() {
+  local file="$1/scores.jsonl"
+  # A write that was cut short leaves a half line: close it first, or the next
+  # record is glued to it and cannot be read.
+  { [[ -z "$(tail -c 1 "$file" 2>/dev/null)" ]] || echo >> "$file"
+    jq -c '{time: (now | todate), issue}
+           + (.scores | {okr_alignment, consistency, feasibility})
+           + {total: .weighted_total, route}' <<<"$2" >> "$file"; } 2>/dev/null ||
+    echo "warn: could not record scores in $file" >&2 || true
 }
 
 # --- state files --------------------------------------------------------

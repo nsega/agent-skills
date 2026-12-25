@@ -22,10 +22,9 @@
       {
         "issue": "kubernetes-sigs/kueue#902271",
         "scores": {
-          "okr_alignment": 7,
-          "consistency": 8,
-          "impact": 7,
-          "feasibility": 8
+          "okr_alignment": 6,
+          "consistency": 7,
+          "feasibility": 9
         },
         "weighted_total": "7.5",
         "rationale_consistency": "synthetic rationale for kubernetes-sigs/kueue#902271",
@@ -34,9 +33,8 @@
       {
         "issue": "kubernetes-sigs/kueue#902272",
         "scores": {
-          "okr_alignment": 6,
-          "consistency": 7,
-          "impact": 6,
+          "okr_alignment": 4,
+          "consistency": 9,
           "feasibility": 6
         },
         "weighted_total": 6.3,

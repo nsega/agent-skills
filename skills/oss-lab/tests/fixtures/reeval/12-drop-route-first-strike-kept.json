@@ -16,7 +16,6 @@
         "scores": {
           "okr_alignment": 6,
           "consistency": 6,
-          "impact": 6,
           "feasibility": 6
         },
         "weighted_total": 6.0,
@@ -35,7 +34,6 @@
         "scores": {
           "okr_alignment": 4,
           "consistency": 4,
-          "impact": 4,
           "feasibility": 4
         },
         "weighted_total": 4.0,

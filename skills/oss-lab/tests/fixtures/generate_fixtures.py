@@ -57,14 +57,14 @@ def comment(author, body):
     return {"user": {"login": author}, "body": body}
 
 
-_AXES = list(itertools.product(range(11), repeat=4))
+_AXES = list(itertools.product(range(11), repeat=3))
 
 
 def axes_for(wt):
     """Integer axis scores whose weighted sum is closest to wt (plausible output)."""
-    best = min(_AXES, key=lambda a: (abs(0.3 * a[0] + 0.3 * a[1] + 0.2 * a[2] + 0.2 * a[3] - wt),
+    best = min(_AXES, key=lambda a: (abs(0.3 * a[0] + 0.3 * a[1] + 0.4 * a[2] - wt),
                                      -min(a)))
-    return dict(zip(["okr_alignment", "consistency", "impact", "feasibility"], best))
+    return dict(zip(["okr_alignment", "consistency", "feasibility"], best))
 
 
 def score(issue, wt, route, **extra):
@@ -149,7 +149,7 @@ case("fetch", "05-pull-requests-excluded",
 
 case("fetch", "06-all-repos-combined",
      covers=["F1", "F2", "F3", "F4", "F5", "F11", "F12"], run="fetch",
-     contract=FETCH_CONTRACT_FILTERS + "; prompt.md:20-22 (the three target repos); SKILL.md:57-59 'Read-only upstream'",
+     contract=FETCH_CONTRACT_FILTERS + "; SKILL.md:57-59 'Read-only upstream'",
      code="skills/oss-lab/scripts/fetch-issues.sh:17-21,47-75",
      why="All three target repos are scanned in order, every filter applies, and every GitHub call is a read.",
      expected="Survivors, in repo order: kubernetes#900601, kueue#900611, gaie#900621. "
@@ -295,6 +295,17 @@ case("fetch", "13-first-run-24h-lookback",
      expected="since is within 15 minutes of now-24h on every issues-list call.",
      upstream={"list": {}},
      expect={"rc": 0, "since_param": "<24h_ago>", "stdout_issues": []})
+
+case("fetch", "16-default-is-kueue-only",
+     covers=["F13"], run="fetch",
+     contract="SKILL.md Configuration 'OSS_LAB_REPOS ... kubernetes-sigs/kueue by default'",
+     code="skills/oss-lab/scripts/fetch-issues.sh (REPOS)",
+     why="An unset or empty OSS_LAB_REPOS means kueue alone. Every other case names three repositories, which tests the override.",
+     expected="Only the kueue issue survives; the other two repositories are never asked.",
+     env={"OSS_LAB_REPOS": ""},
+     upstream={"list_ids": [iid(K, 901601), iid(Q, 901602), iid(G, 901603)]},
+     expect={"rc": 0, "stdout_issues": [iid(Q, 901602)],
+             "gh_call_counts": {"linked:pr": 1, f"repos/{K}/issues": 0, f"repos/{G}/issues": 0}})
 
 # =========================================================================
 # GUARD + ROUTE (run-scout.sh end to end, weekly pass kept out via a fresh stamp)
@@ -1078,6 +1089,33 @@ case("route", "56-linked-search-failure-remembered-per-run",
              "output_contains": ["warn: linked-PR search attempt 3 failed for kubernetes-sigs/kueue",
                                  "warn: linked-PR search failed for kubernetes-sigs/kueue, claim filter degraded"],
              "gh_call_counts": {"linked:pr": 5}})
+
+# launchd starts the scout with a bare environment, so the owner sets the list
+# in the state folder's env file.
+for cid, value in (("57-repos-one-per-line", f"{Q}\n{G}"),
+                   ("58-repos-extra-spaces", f"  {Q} \t  {G}  "),
+                   ("59-repos-same-name-twice", f"{Q} {G} {Q}")):
+    case("route", cid,
+         covers=["F13"], run="scout",
+         contract="SKILL.md Configuration 'separated by spaces or new lines ... A repeated name counts once'",
+         code="skills/oss-lab/scripts/fetch-issues.sh (REPOS)",
+         why="The list was once read up to the first line end: the other names were ignored and the run reported success.",
+         expected="Each named repository is scanned once, and only those.",
+         state={"env_lines": [f'OSS_LAB_REPOS="{value}"']},
+         upstream={"list_ids": [iid(K, 902571), iid(Q, 902572), iid(G, 902573)]},
+         claude={"out": [score(iid(Q, 902572), 6.0, "queue"), score(iid(G, 902573), 4.0, "drop")]},
+         expect={"rc": 0, "claude_stdin_issues": [iid(Q, 902572), iid(G, 902573)], "queue_issues": [iid(Q, 902572)]})
+
+case("route", "60-repos-only-spaces",
+     covers=["F13"], run="scout",
+     contract="SKILL.md Configuration 'a value that names none stops the run'",
+     code="skills/oss-lab/scripts/fetch-issues.sh (REPOS)",
+     why="Scanning nothing and reporting success would hide the mistake and move the window past unseen issues.",
+     expected="A clear message, a failed run, and the same window next hour.",
+     state={"env_lines": ['OSS_LAB_REPOS="  "'], "last_run": "2026-09-15T09:00:00Z"},
+     upstream={"list_ids": [iid(Q, 902601)]},
+     expect={"rc": "nonzero", "output_contains": ["abort: OSS_LAB_REPOS names no repository"],
+             "claude_called": False, "last_run": "unchanged", "last_run_pending": "absent"})
 
 
 def main():
