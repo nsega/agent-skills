@@ -21,10 +21,9 @@
       {
         "issue": "kubernetes/kubernetes#902221",
         "scores": {
-          "okr_alignment": 4,
-          "consistency": 4,
-          "impact": 4,
-          "feasibility": 5
+          "okr_alignment": 3,
+          "consistency": 3,
+          "feasibility": 6
         },
         "weighted_total": 4.2,
         "rationale_consistency": "synthetic rationale for kubernetes/kubernetes#902221",

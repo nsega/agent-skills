@@ -16,7 +16,6 @@
         "scores": {
           "okr_alignment": 6,
           "consistency": 6,
-          "impact": 6,
           "feasibility": 6
         },
         "weighted_total": 6.0,
@@ -28,8 +27,7 @@
         "scores": {
           "okr_alignment": 5,
           "consistency": 6,
-          "impact": 5,
-          "feasibility": 7
+          "feasibility": 6
         },
         "weighted_total": 5.7,
         "rationale_consistency": "prior rationale",
@@ -46,10 +44,9 @@
       {
         "issue": "kubernetes-sigs/kueue#902831",
         "scores": {
-          "okr_alignment": 6,
-          "consistency": 6,
-          "impact": 6,
-          "feasibility": 7
+          "okr_alignment": 5,
+          "consistency": 5,
+          "feasibility": 8
         },
         "weighted_total": 6.2,
         "rationale_consistency": "synthetic rationale for kubernetes-sigs/kueue#902831",
@@ -60,7 +57,6 @@
         "scores": {
           "okr_alignment": 9,
           "consistency": 9,
-          "impact": 9,
           "feasibility": 9
         },
         "weighted_total": 9.0,

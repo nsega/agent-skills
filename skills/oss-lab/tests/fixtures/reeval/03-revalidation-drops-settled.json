@@ -16,7 +16,6 @@
         "scores": {
           "okr_alignment": 6,
           "consistency": 6,
-          "impact": 6,
           "feasibility": 6
         },
         "weighted_total": 6.0,
@@ -28,7 +27,6 @@
         "scores": {
           "okr_alignment": 6,
           "consistency": 6,
-          "impact": 6,
           "feasibility": 6
         },
         "weighted_total": 6.0,
@@ -40,7 +38,6 @@
         "scores": {
           "okr_alignment": 6,
           "consistency": 6,
-          "impact": 6,
           "feasibility": 6
         },
         "weighted_total": 6.0,
@@ -52,7 +49,6 @@
         "scores": {
           "okr_alignment": 6,
           "consistency": 6,
-          "impact": 6,
           "feasibility": 6
         },
         "weighted_total": 6.0,
@@ -64,7 +60,6 @@
         "scores": {
           "okr_alignment": 6,
           "consistency": 6,
-          "impact": 6,
           "feasibility": 6
         },
         "weighted_total": 6.0,
@@ -107,10 +102,9 @@
       {
         "issue": "kubernetes-sigs/kueue#902714",
         "scores": {
-          "okr_alignment": 6,
-          "consistency": 6,
-          "impact": 6,
-          "feasibility": 7
+          "okr_alignment": 5,
+          "consistency": 5,
+          "feasibility": 8
         },
         "weighted_total": 6.2,
         "rationale_consistency": "synthetic rationale for kubernetes-sigs/kueue#902714",
@@ -119,10 +113,9 @@
       {
         "issue": "kubernetes-sigs/gateway-api-inference-extension#902715",
         "scores": {
-          "okr_alignment": 5,
-          "consistency": 5,
-          "impact": 5,
-          "feasibility": 9
+          "okr_alignment": 3,
+          "consistency": 3,
+          "feasibility": 10
         },
         "weighted_total": 5.8,
         "rationale_consistency": "synthetic rationale for kubernetes-sigs/gateway-api-inference-extension#902715",

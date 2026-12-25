@@ -20,7 +20,7 @@ OSS_LAB_DROP_BELOW="${OSS_LAB_DROP_BELOW:-5.0}"
 # Rubric weights: the runner computes weighted_total from the axes itself.
 # Not overridable (a weight change is a rubric change); a test keeps them in
 # step with prompt.md.
-OSS_LAB_WEIGHTS='{"okr_alignment":0.3,"consistency":0.3,"impact":0.2,"feasibility":0.2}'
+OSS_LAB_WEIGHTS='{"okr_alignment":0.3,"consistency":0.3,"feasibility":0.4}'
 # jq helper: show totals with one decimal ("7.0", not "7"); others as is.
 OSS_LAB_JQ_FMT='def fmt1: if type == "number" and ((. * 10) - (. * 10 | round) | fabs) < 1e-9
   then (. * 10 | round) as $n | "\($n / 10 | floor).\($n % 10)" else tostring end;'

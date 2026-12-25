@@ -15,7 +15,6 @@
         "scores": {
           "okr_alignment": 6,
           "consistency": 6,
-          "impact": 6,
           "feasibility": 6
         },
         "weighted_total": 6.0,
@@ -25,10 +24,9 @@
       {
         "issue": "kubernetes-sigs/kueue#902722",
         "scores": {
-          "okr_alignment": 5,
-          "consistency": 6,
-          "impact": 5,
-          "feasibility": 6
+          "okr_alignment": 4,
+          "consistency": 5,
+          "feasibility": 7
         },
         "weighted_total": 5.5,
         "rationale_consistency": "prior rationale",

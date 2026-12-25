@@ -28,8 +28,7 @@
         "scores": {
           "okr_alignment": 5,
           "consistency": 6,
-          "impact": 5,
-          "feasibility": 9
+          "feasibility": 7
         },
         "weighted_total": 6.1,
         "rationale_consistency": "synthetic rationale for kubernetes-sigs/kueue#902231",

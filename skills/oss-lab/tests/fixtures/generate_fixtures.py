@@ -57,14 +57,14 @@ def comment(author, body):
     return {"user": {"login": author}, "body": body}
 
 
-_AXES = list(itertools.product(range(11), repeat=4))
+_AXES = list(itertools.product(range(11), repeat=3))
 
 
 def axes_for(wt):
     """Integer axis scores whose weighted sum is closest to wt (plausible output)."""
-    best = min(_AXES, key=lambda a: (abs(0.3 * a[0] + 0.3 * a[1] + 0.2 * a[2] + 0.2 * a[3] - wt),
+    best = min(_AXES, key=lambda a: (abs(0.3 * a[0] + 0.3 * a[1] + 0.4 * a[2] - wt),
                                      -min(a)))
-    return dict(zip(["okr_alignment", "consistency", "impact", "feasibility"], best))
+    return dict(zip(["okr_alignment", "consistency", "feasibility"], best))
 
 
 def score(issue, wt, route, **extra):
@@ -149,7 +149,7 @@ case("fetch", "05-pull-requests-excluded",
 
 case("fetch", "06-all-repos-combined",
      covers=["F1", "F2", "F3", "F4", "F5", "F11", "F12"], run="fetch",
-     contract=FETCH_CONTRACT_FILTERS + "; prompt.md:20-22 (the three target repos); SKILL.md:57-59 'Read-only upstream'",
+     contract=FETCH_CONTRACT_FILTERS + "; SKILL.md:57-59 'Read-only upstream'",
      code="skills/oss-lab/scripts/fetch-issues.sh:17-21,47-75",
      why="All three target repos are scanned in order, every filter applies, and every GitHub call is a read.",
      expected="Survivors, in repo order: kubernetes#900601, kueue#900611, gaie#900621. "

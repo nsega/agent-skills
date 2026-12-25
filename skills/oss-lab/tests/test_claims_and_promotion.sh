@@ -145,7 +145,7 @@ cat > "$STATE/queue.json" <<'EOF'
 EOF
 git -C "$STATE" commit --quiet -am seed
 MOCK_CLAUDE_OUT="$CASE/out"; printf '%s\n' \
-  '{"issue":"k8s/k8s#20","scores":{"okr_alignment":10,"consistency":9,"impact":4,"feasibility":3},"weighted_total":7.1,"rationale_consistency":"r","route":"todoist"}' \
+  '{"issue":"k8s/k8s#20","scores":{"okr_alignment":10,"consistency":9,"feasibility":4},"weighted_total":7.3,"rationale_consistency":"r","route":"todoist"}' \
   '{"issue":"k8s/k8s#21","scores":{"okr_alignment":10,"consistency":10,"impact":4,"feasibility":4},"weighted_total":7.6,"rationale_consistency":"r","route":"todoist"}' \
   > "$MOCK_CLAUDE_OUT"
 # Cap pinned to 3 here (not the shipped default) so the budget is
@@ -200,7 +200,7 @@ for n in 41 42 43; do
   echo '{"number":'"$n"',"title":"t","pull_request":null,"assignees":[],"labels":[],"comments":0,"created_at":"x","html_url":"u","body":"b"}'
 done > "$CASE/raw.jsonl"
 MOCK_CLAUDE_OUT="$CASE/out"; printf '%s\n' \
-  '{"issue":"kubernetes/kubernetes#41","scores":{"okr_alignment":10,"consistency":9,"impact":4,"feasibility":3},"weighted_total":7.1,"rationale_consistency":"r","route":"todoist"}' \
+  '{"issue":"kubernetes/kubernetes#41","scores":{"okr_alignment":10,"consistency":9,"feasibility":4},"weighted_total":7.3,"rationale_consistency":"r","route":"todoist"}' \
   '{"issue":"kubernetes/kubernetes#42","scores":{"okr_alignment":10,"consistency":10,"impact":8,"feasibility":8},"weighted_total":9.2,"rationale_consistency":"r","route":"todoist"}' \
   '{"issue":"kubernetes/kubernetes#43","scores":{"okr_alignment":10,"consistency":10,"impact":5,"feasibility":5},"weighted_total":8.0,"rationale_consistency":"r","route":"todoist"}' \
   > "$MOCK_CLAUDE_OUT"

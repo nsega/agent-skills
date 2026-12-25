@@ -71,10 +71,9 @@
       {
         "issue": "kubernetes-sigs/kueue#902611",
         "scores": {
-          "okr_alignment": 7,
-          "consistency": 7,
-          "impact": 9,
-          "feasibility": 9
+          "okr_alignment": 9,
+          "consistency": 9,
+          "feasibility": 6
         },
         "weighted_total": 7.8,
         "rationale_consistency": "synthetic rationale for kubernetes-sigs/kueue#902611",

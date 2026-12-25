@@ -13,10 +13,9 @@
       {
         "issue": "kubernetes-sigs/kueue#902791",
         "scores": {
-          "okr_alignment": 6,
-          "consistency": 7,
-          "impact": 6,
-          "feasibility": 7
+          "okr_alignment": 5,
+          "consistency": 6,
+          "feasibility": 8
         },
         "weighted_total": 6.5,
         "rationale_consistency": "prior rationale",
@@ -27,7 +26,6 @@
         "scores": {
           "okr_alignment": 6,
           "consistency": 6,
-          "impact": 6,
           "feasibility": 6
         },
         "weighted_total": 6.0,
@@ -61,10 +59,9 @@
       {
         "issue": "kubernetes-sigs/kueue#902791",
         "scores": {
-          "okr_alignment": 8,
-          "consistency": 8,
-          "impact": 9,
-          "feasibility": 10
+          "okr_alignment": 9,
+          "consistency": 9,
+          "feasibility": 8
         },
         "weighted_total": 8.6,
         "rationale_consistency": "synthetic rationale for kubernetes-sigs/kueue#902791",
@@ -76,8 +73,7 @@
         "scores": {
           "okr_alignment": 5,
           "consistency": 6,
-          "impact": 5,
-          "feasibility": 9
+          "feasibility": 7
         },
         "weighted_total": 6.1,
         "rationale_consistency": "synthetic rationale for kubernetes-sigs/kueue#902792",
