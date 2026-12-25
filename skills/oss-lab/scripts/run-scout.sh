@@ -158,6 +158,7 @@ while IFS= read -r item; do
       QUEUED=$((QUEUED + 1))
       ;;
   esac
+  oss_lab_record_scores "$STATE_DIR" "$item"
   # every scored issue becomes seen, regardless of route
   echo "$id"
 done < <(echo "$VALID_RESULTS" | jq -c -s 'sort_by(-(.weighted_total // 0)) | .[]') > "$STATE_DIR/.seen.pending"

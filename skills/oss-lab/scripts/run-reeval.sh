@@ -245,6 +245,15 @@ if (( BUDGET > 0 )); then
              | sort_by(-(.weighted_total // 0)) | .[0:$n] | .[]' "$MERGED")
 fi
 
+# Record each score with the route it took. Best-effort, like the append.
+ROUTED="$(jq -c --slurpfile queue "$QUEUE_FILE" --slurpfile kept "$MERGED" --rawfile promoted "$PROMOTED_IDS" '
+  .issue as $i
+  | select(any($queue[0][]; .issue == $i))
+  | .route = (if $promoted | split("\n") | index($i) then "todoist"
+              elif any($kept[0][]; .issue == $i) then "queue"
+              else "drop" end)' <<<"$VALID_RESULTS")" || true
+oss_lab_record_scores "$STATE_DIR" "$ROUTED"
+
 # Promoted issues leave the queue; anything over the bar that the budget
 # could not cover stays, flagged, for the next pass.
 tmp="$(mktemp)"

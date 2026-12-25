@@ -462,6 +462,21 @@ oss_lab_route_scored() {
     end | @tsv'
 }
 
+# --- score record -------------------------------------------------------
+# Append scored issues (JSONL in $2, .route already the final one) to
+# scores.jsonl. Nothing reads it back, stdout stays empty, and a failure is
+# only a warning, so it cannot fail a run or change a route.
+oss_lab_record_scores() {
+  local file="$1/scores.jsonl"
+  # A write that was cut short leaves a half line: close it first, or the next
+  # record is glued to it and cannot be read.
+  { [[ -z "$(tail -c 1 "$file" 2>/dev/null)" ]] || echo >> "$file"
+    jq -c '{time: (now | todate), issue}
+           + (.scores | {okr_alignment, consistency, feasibility})
+           + {total: .weighted_total, route}' <<<"$2" >> "$file"; } 2>/dev/null ||
+    echo "warn: could not record scores in $file" >&2 || true
+}
+
 # --- state files --------------------------------------------------------
 # append_json <file> <jq-filter> [jq args...]: rewrite a JSON state file
 # through a filter via a temp file, cleaning up if jq fails.

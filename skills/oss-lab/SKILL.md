@@ -141,9 +141,9 @@ Flow controls:
 ## Rubric governance
 
 The area bands live as a static block in `prompt.md` and are reviewed
-monthly. Weight changes require a calibration note: compare routed tasks
-against actual outcomes (started / merged / abandoned) and record the
-adjustment rationale below.
+monthly. Weight changes require a calibration note: compare the scores in
+`scores.jsonl` (see Configuration) against actual outcomes (started /
+merged / abandoned) and record the adjustment rationale below.
 The weights also live in `OSS_LAB_WEIGHTS` in `scripts/lib.sh`, which the
 runner uses to compute totals; `tests/test_rubric.sh` fails until every
 copy agrees.
@@ -216,8 +216,19 @@ $OSS_LAB_STATE_DIR (default ~/.local/share/oss-lab)
 ├── env        # GITHUB_TOKEN, TODOIST_TOKEN, TODOIST_PROJECT_ID
 ├── seen.json
 ├── queue.json
+├── scores.jsonl  # one line per scored issue
 ├── last_run
 └── last_reeval
+```
+
+`scores.jsonl` only grows: time, issue, the three axes, total and the route
+the issue really took, from both passes. Nothing reads it back, and a
+failed write is only a warning in the log. The latest score of each issue,
+best first:
+
+```
+jq -nRr '[inputs | fromjson?] | group_by(.issue) | map(last) | sort_by(-.total)[]
+  | [.total, .route, .okr_alignment, .consistency, .feasibility, .issue, .time] | @tsv' scores.jsonl
 ```
 
 In the reference setup, `OSS_LAB_STATE_DIR` points at a clone of the
@@ -226,8 +237,10 @@ private `oss-lab-state` repo: after each iteration that changes
 (`scout: <date> <n> scored, <t> tasked, <m> queued`, or
 `reeval: <date> <n> rescored, <p> promoted, <s> stale-pruned, <d> dropped`
 after the weekly pass) and pushes, best-effort. A failed push never fails the
-iteration. `env`, `last_run(.pending)`, `last_reeval`, the `.cache/`
-directory, and logs stay untracked there.
+iteration. `env`, `scores.jsonl`, `last_run(.pending)`, `last_reeval`, the
+`.cache/` directory, and logs stay untracked there. Do not track
+`scores.jsonl` by hand: the runner would not commit its new lines, and
+`git pull --rebase` refuses to run over them, which stops the sync.
 
 Install: `make install-oss-lab`. It symlinks the skill into the
 personal Claude identity, copies the plist with the repo path rewritten
