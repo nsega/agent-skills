@@ -1,0 +1,32 @@
+{
+  "id": "fetch/16-default-is-kueue-only",
+  "covers": [
+    "F13"
+  ],
+  "run": "fetch",
+  "contract": "SKILL.md Configuration 'OSS_LAB_REPOS ... kubernetes-sigs/kueue by default'",
+  "code": "skills/oss-lab/scripts/fetch-issues.sh (REPOS)",
+  "why": "An unset or empty OSS_LAB_REPOS means kueue alone. Every other case names three repositories, which tests the override.",
+  "expected": "Only the kueue issue survives; the other two repositories are never asked.",
+  "env": {
+    "OSS_LAB_REPOS": ""
+  },
+  "upstream": {
+    "list_ids": [
+      "kubernetes/kubernetes#901601",
+      "kubernetes-sigs/kueue#901602",
+      "kubernetes-sigs/gateway-api-inference-extension#901603"
+    ]
+  },
+  "expect": {
+    "rc": 0,
+    "stdout_issues": [
+      "kubernetes-sigs/kueue#901602"
+    ],
+    "gh_call_counts": {
+      "linked:pr": 1,
+      "repos/kubernetes/kubernetes/issues": 0,
+      "repos/kubernetes-sigs/gateway-api-inference-extension/issues": 0
+    }
+  }
+}

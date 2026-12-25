@@ -101,6 +101,7 @@ run_case() {
   elif [ "$(E '.state.env')" = '"missing_token"' ]; then
     printf 'TODOIST_PROJECT_ID=fixture-project\n' > "$S/env"
   fi
+  jq -r '.state.env_lines[]?' "$cf" >> "$S/env"
   local defq='[]'; [ "$kind" = fetch ] && defq='null'
   for f in seen queue; do
     if [ "$(E "(.state // {}) | has(\"${f}_raw\")")" = true ]; then
@@ -179,6 +180,7 @@ run_case() {
   env -i \
     PATH="$WORK/bin:$PATH" HOME="$H" LANG=C TMPDIR="$C/tmp" \
     OSS_LAB_STATE_DIR="$S" CLAUDE_CONFIG_DIR="$cfg_dir" OSS_LAB_RETRY_SLEEP=0 \
+    OSS_LAB_REPOS="kubernetes/kubernetes kubernetes-sigs/kueue kubernetes-sigs/gateway-api-inference-extension" \
     GIT_CONFIG_GLOBAL="$WORK/gitconfig" GIT_CONFIG_NOSYSTEM=1 \
     MOCK_LOG="$L" MOCK_UPSTREAM="$C/upstream.json" MOCK_TODOIST="$C/todoist.json" \
     MOCK_CLAUDE_OUT="$C/claude_out" MOCK_CLAUDE_RC="$(jq -r '.claude.rc // 0' "$cf")" \

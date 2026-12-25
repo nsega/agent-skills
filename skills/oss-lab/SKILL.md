@@ -213,13 +213,18 @@ Secrets and state never live in this repo:
 
 ```
 $OSS_LAB_STATE_DIR (default ~/.local/share/oss-lab)
-├── env        # GITHUB_TOKEN, TODOIST_TOKEN, TODOIST_PROJECT_ID
+├── env        # GITHUB_TOKEN, TODOIST_TOKEN, TODOIST_PROJECT_ID, OSS_LAB_REPOS
 ├── seen.json
 ├── queue.json
 ├── scores.jsonl  # one line per scored issue
 ├── last_run
 └── last_reeval
 ```
+
+`OSS_LAB_REPOS` names the repositories to scan, separated by spaces or new
+lines, `kubernetes-sigs/kueue` by default. A repeated name counts once, and
+a value that names none stops the run. The rubric scores for kueue only, so
+another repository also needs a change in `prompt.md`, or its issues drop.
 
 `scores.jsonl` only grows: time, issue, the three axes, total and the route
 the issue really took, from both passes. Nothing reads it back, and a

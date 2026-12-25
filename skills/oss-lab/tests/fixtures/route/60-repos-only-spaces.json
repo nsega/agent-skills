@@ -1,0 +1,31 @@
+{
+  "id": "route/60-repos-only-spaces",
+  "covers": [
+    "F13"
+  ],
+  "run": "scout",
+  "contract": "SKILL.md Configuration 'a value that names none stops the run'",
+  "code": "skills/oss-lab/scripts/fetch-issues.sh (REPOS)",
+  "why": "Scanning nothing and reporting success would hide the mistake and move the window past unseen issues.",
+  "expected": "A clear message, a failed run, and the same window next hour.",
+  "state": {
+    "env_lines": [
+      "OSS_LAB_REPOS=\"  \""
+    ],
+    "last_run": "2026-09-15T09:00:00Z"
+  },
+  "upstream": {
+    "list_ids": [
+      "kubernetes-sigs/kueue#902601"
+    ]
+  },
+  "expect": {
+    "rc": "nonzero",
+    "output_contains": [
+      "abort: OSS_LAB_REPOS names no repository"
+    ],
+    "claude_called": false,
+    "last_run": "unchanged",
+    "last_run_pending": "absent"
+  }
+}

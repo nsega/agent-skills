@@ -1,0 +1,59 @@
+{
+  "id": "route/57-repos-one-per-line",
+  "covers": [
+    "F13"
+  ],
+  "run": "scout",
+  "contract": "SKILL.md Configuration 'separated by spaces or new lines ... A repeated name counts once'",
+  "code": "skills/oss-lab/scripts/fetch-issues.sh (REPOS)",
+  "why": "The list was once read up to the first line end: the other names were ignored and the run reported success.",
+  "expected": "Each named repository is scanned once, and only those.",
+  "state": {
+    "env_lines": [
+      "OSS_LAB_REPOS=\"kubernetes-sigs/kueue\nkubernetes-sigs/gateway-api-inference-extension\""
+    ]
+  },
+  "upstream": {
+    "list_ids": [
+      "kubernetes/kubernetes#902571",
+      "kubernetes-sigs/kueue#902572",
+      "kubernetes-sigs/gateway-api-inference-extension#902573"
+    ]
+  },
+  "claude": {
+    "out": [
+      {
+        "issue": "kubernetes-sigs/kueue#902572",
+        "scores": {
+          "okr_alignment": 6,
+          "consistency": 6,
+          "feasibility": 6
+        },
+        "weighted_total": 6.0,
+        "rationale_consistency": "synthetic rationale for kubernetes-sigs/kueue#902572",
+        "route": "queue"
+      },
+      {
+        "issue": "kubernetes-sigs/gateway-api-inference-extension#902573",
+        "scores": {
+          "okr_alignment": 4,
+          "consistency": 4,
+          "feasibility": 4
+        },
+        "weighted_total": 4.0,
+        "rationale_consistency": "synthetic rationale for kubernetes-sigs/gateway-api-inference-extension#902573",
+        "route": "drop"
+      }
+    ]
+  },
+  "expect": {
+    "rc": 0,
+    "claude_stdin_issues": [
+      "kubernetes-sigs/kueue#902572",
+      "kubernetes-sigs/gateway-api-inference-extension#902573"
+    ],
+    "queue_issues": [
+      "kubernetes-sigs/kueue#902572"
+    ]
+  }
+}

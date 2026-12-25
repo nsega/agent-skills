@@ -34,6 +34,8 @@ axes_for() {
 build_mockbin() {
   local d="$1"; mkdir -p "$d"
   export GIT_CONFIG_GLOBAL="$d/gitconfig" GIT_CONFIG_NOSYSTEM=1
+  # The cases use issues from three repositories; the scout's default is one.
+  export OSS_LAB_REPOS="kubernetes/kubernetes kubernetes-sigs/kueue kubernetes-sigs/gateway-api-inference-extension"
   printf '[user]\n\tname = test\n\temail = test@example.com\n[init]\n\tdefaultBranch = main\n' > "$GIT_CONFIG_GLOBAL"
 
   cat > "$d/claude" <<'EOF'
